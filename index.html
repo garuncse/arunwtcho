@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>22CS3113 · Web Technology — Course Handout 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1a2b;
+  --bg-2:#0a141f;
+  --surface:#142840;
+  --surface-2:#1b3350;
+  --surface-3:#21436a;
+  --line:rgba(255,255,255,0.09);
+  --line-soft:rgba(255,255,255,0.05);
+  --accent:#f2a93b;
+  --accent-dim:#a87a35;
+  --accent-2:#5fbdb0;
+  --accent-2-dim:#3f7d75;
+  --weak:#e8645a;
+  --text:#edeae0;
+  --text-muted:#8aa0b8;
+  --text-faint:#5a7188;
+  --font-display:'Fraunces',serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --radius:10px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.55;
+}
+::selection{background:var(--accent);color:var(--bg-2);}
+a{color:var(--accent-2);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ---------- Browser chrome ---------- */
+.chrome{
+  position:sticky;top:0;z-index:50;
+  background:var(--bg-2);
+  border-bottom:1px solid var(--line);
+}
+.chrome-bar{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 18px;
+}
+.dots{display:flex;gap:7px;flex:0 0 auto;}
+.dots span{width:11px;height:11px;border-radius:50%;display:block;}
+.dots span:nth-child(1){background:var(--weak);}
+.dots span:nth-child(2){background:var(--accent);}
+.dots span:nth-child(3){background:var(--accent-2);}
+.address{
+  flex:1;
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 14px;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--text-muted);
+  min-width:0;
+}
+.address svg{flex:0 0 auto;opacity:.6;}
+.address .url-path{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.address .url-path b{color:var(--text);font-weight:500;}
+.chrome-meta{
+  flex:0 0 auto;
+  font-family:var(--font-mono);
+  font-size:11px;
+  color:var(--text-faint);
+  display:none;
+}
+@media(min-width:720px){.chrome-meta{display:block;}}
+
+.tabs{
+  display:flex;
+  overflow-x:auto;
+  padding:0 12px;
+  gap:2px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{
+  flex:0 0 auto;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:.01em;
+  color:var(--text-muted);
+  background:transparent;
+  border:none;
+  padding:11px 16px 10px;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  white-space:nowrap;
+  transition:color .15s;
+}
+.tab .tag-l{color:var(--accent-2-dim);}
+.tab .tag-r{color:var(--accent-2-dim);}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--text);border-bottom-color:var(--accent);}
+.tab.active .tag-l,.tab.active .tag-r{color:var(--accent-dim);}
+
+/* ---------- Layout ---------- */
+main{
+  max-width:980px;
+  margin:0 auto;
+  padding:48px 20px 90px;
+}
+.panel{display:none;animation:fade .35s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--accent-2);
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  margin:0 0 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'<';color:var(--accent-dim);}
+.eyebrow::after{content:'>';color:var(--accent-dim);}
+
+h1.page-title{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:clamp(34px,5vw,52px);
+  line-height:1.08;
+  margin:0 0 14px;
+  letter-spacing:-.01em;
+}
+h1.page-title em{
+  font-style:italic;
+  color:var(--accent);
+  font-weight:500;
+}
+.lede{
+  color:var(--text-muted);
+  font-size:16px;
+  max-width:640px;
+  margin:0 0 36px;
+}
+h2.section-title{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:26px;
+  margin:48px 0 18px;
+  display:flex;align-items:baseline;gap:10px;
+}
+h2.section-title:first-child{margin-top:0;}
+h2.section-title .num{
+  font-family:var(--font-mono);
+  font-size:14px;
+  color:var(--text-faint);
+}
+h3.sub-title{
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:15px;
+  color:var(--text);
+  margin:0 0 12px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--text-muted);
+}
+
+/* ---------- Cards / grids ---------- */
+.stat-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-bottom:40px;
+}
+.stat{
+  background:var(--surface);
+  padding:18px 18px;
+}
+.stat .v{
+  font-family:var(--font-mono);
+  font-size:26px;
+  color:var(--accent);
+  font-weight:600;
+}
+.stat .l{
+  font-size:11.5px;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  margin-top:4px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 22px;
+}
+.card+.card{margin-top:14px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:680px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+.tag{
+  display:inline-flex;align-items:center;
+  font-family:var(--font-mono);
+  font-size:11px;
+  padding:3px 8px;
+  border-radius:5px;
+  background:var(--surface-3);
+  color:var(--accent-2);
+  border:1px solid var(--line);
+}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+
+ol.objectives{margin:0;padding-left:0;list-style:none;counter-reset:obj;}
+ol.objectives li{
+  counter-increment:obj;
+  position:relative;
+  padding:10px 0 10px 38px;
+  border-bottom:1px solid var(--line-soft);
+  color:var(--text);
+}
+ol.objectives li:last-child{border-bottom:none;}
+ol.objectives li::before{
+  content:counter(obj,lower-roman);
+  position:absolute;left:0;top:10px;
+  font-family:var(--font-mono);
+  color:var(--accent-2);
+  font-size:13px;
+  width:24px;
+}
+
+/* coordinator / faculty cards */
+.person{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+}
+.person .role{
+  font-family:var(--font-mono);font-size:11px;color:var(--accent-2);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;
+}
+.person h4{margin:0 0 4px;font-size:17px;font-weight:600;}
+.person .dept{color:var(--text-muted);font-size:13.5px;margin:0;}
+.person .contact{
+  text-align:right;font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);
+  flex:0 0 auto;
+}
+.person .contact a{display:block;color:var(--text-muted);}
+.person .contact a:hover{color:var(--accent-2);}
+
+table.data{
+  width:100%;border-collapse:collapse;
+  font-size:14px;
+}
+table.data th{
+  text-align:left;
+  font-family:var(--font-mono);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--text-muted);
+  padding:9px 10px;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+table.data td{
+  padding:10px 10px;
+  border-bottom:1px solid var(--line-soft);
+  vertical-align:top;
+}
+table.data tr:last-child td{border-bottom:none;}
+table.data tbody tr:hover{background:var(--surface);}
+.table-wrap{
+  border:1px solid var(--line);border-radius:var(--radius);
+  overflow:auto;background:var(--surface);
+}
+.table-wrap table.data{background:transparent;}
+.table-wrap table.data th{background:var(--surface-2);position:sticky;top:0;}
+
+/* syllabus accordion */
+.accordion-item{
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--surface);
+  margin-bottom:10px;
+  overflow:hidden;
+}
+.accordion-head{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 18px;
+  cursor:pointer;
+  user-select:none;
+}
+.accordion-head .unit-num{
+  font-family:var(--font-mono);
+  font-size:13px;
+  color:var(--accent);
+  background:var(--surface-3);
+  border-radius:6px;
+  padding:4px 9px;
+  flex:0 0 auto;
+}
+.accordion-head h4{margin:0;font-size:16px;font-weight:600;flex:1;}
+.accordion-head .chev{
+  color:var(--text-faint);
+  transition:transform .2s;
+  flex:0 0 auto;
+}
+.accordion-item.open .chev{transform:rotate(90deg);color:var(--accent);}
+.accordion-body{
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .3s ease;
+  padding:0 18px;
+}
+.accordion-item.open .accordion-body{max-height:600px;padding-bottom:18px;}
+.accordion-body p{color:var(--text-muted);font-size:14.5px;margin:0 0 12px;}
+
+/* CO cards */
+.co-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;display:flex;gap:16px;align-items:flex-start;
+  margin-bottom:10px;
+}
+.co-card .co-id{
+  font-family:var(--font-mono);font-weight:600;color:var(--accent);
+  font-size:15px;background:var(--surface-3);border-radius:6px;
+  padding:6px 10px;flex:0 0 auto;
+}
+.co-card .co-body p{margin:0;font-size:14.5px;}
+.co-card .co-body .tax{
+  font-family:var(--font-mono);font-size:11px;color:var(--accent-2);margin-bottom:6px;display:block;
+}
+
+/* mapping heatmap */
+.map-toggle{
+  display:inline-flex;background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:3px;margin-bottom:18px;
+}
+.map-toggle button{
+  font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);
+  background:transparent;border:none;border-radius:6px;
+  padding:7px 14px;cursor:pointer;
+}
+.map-toggle button.active{background:var(--accent);color:var(--bg-2);font-weight:600;}
+table.heat{border-collapse:collapse;width:100%;font-size:12px;font-family:var(--font-mono);}
+table.heat th{
+  padding:8px 4px;text-align:center;color:var(--text-muted);font-size:10.5px;font-weight:500;
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+table.heat th:first-child{text-align:left;}
+table.heat td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line-soft);}
+table.heat td:first-child{
+  text-align:left;font-weight:600;color:var(--text);white-space:nowrap;padding-left:10px;
+}
+table.heat .cell{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:6px;font-weight:600;
+}
+.cell-3{background:var(--accent);color:var(--bg-2);}
+.cell-2{background:var(--accent-2-dim);color:var(--text);}
+.cell-mid{background:var(--surface-3);color:var(--text-muted);}
+.cell-0{color:var(--text-faint);}
+tr.attain td{font-weight:700;border-top:1px solid var(--line);}
+tr.attain td:first-child{color:var(--accent);}
+
+.trend-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+.trend-card{
+  flex:1;min-width:180px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;
+}
+.trend-card .yr{font-family:var(--font-mono);font-size:11px;color:var(--text-muted);}
+.trend-card .big{font-family:var(--font-mono);font-size:30px;color:var(--accent);font-weight:600;margin:4px 0;}
+.trend-card .sub{font-size:12.5px;color:var(--text-muted);}
+.trend-card.target{border-color:var(--accent-2-dim);}
+.trend-card.target .big{color:var(--accent-2);}
+
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bar-row .lab{width:54px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-muted);flex:0 0 auto;}
+.bar-track{flex:1;height:8px;background:var(--surface-3);border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent-2-dim),var(--accent-2));border-radius:4px;}
+.bar-row .val{width:34px;text-align:right;font-family:var(--font-mono);font-size:11.5px;color:var(--text);flex:0 0 auto;}
+
+details.glossary{margin-top:28px;}
+details.glossary summary{
+  cursor:pointer;font-family:var(--font-mono);font-size:13px;color:var(--accent-2);
+  padding:10px 0;list-style:none;
+}
+details.glossary summary::-webkit-details-marker{display:none;}
+details.glossary summary::before{content:'▸ ';}
+details.glossary[open] summary::before{content:'▾ ';}
+.glossary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+@media(max-width:680px){.glossary-grid{grid-template-columns:1fr;}}
+.glossary-item{padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px;}
+.glossary-item b{color:var(--accent-2);font-family:var(--font-mono);font-size:12px;display:block;margin-bottom:2px;}
+.glossary-item span{color:var(--text-muted);}
+
+/* filters */
+.filter-bar{
+  display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center;
+}
+.filter-bar input[type=text]{
+  flex:1;min-width:200px;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:10px 14px;color:var(--text);font-family:var(--font-body);font-size:14px;
+}
+.filter-bar input[type=text]::placeholder{color:var(--text-faint);}
+.filter-bar input[type=text]:focus{outline:none;border-color:var(--accent-2-dim);}
+.filter-bar select{
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;color:var(--text);font-family:var(--font-mono);font-size:12.5px;cursor:pointer;
+}
+.filter-bar select:focus{outline:none;border-color:var(--accent-2-dim);}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.chip{
+  font-family:var(--font-mono);font-size:12.5px;color:var(--text-muted);
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  padding:7px 14px;cursor:pointer;
+}
+.chip:hover{color:var(--text);}
+.chip.active{background:var(--accent);color:var(--bg-2);border-color:var(--accent);font-weight:600;}
+.result-count{
+  font-family:var(--font-mono);font-size:12px;color:var(--text-faint);margin-bottom:14px;
+}
+.bt-badge{
+  font-family:var(--font-mono);font-size:11px;padding:2px 7px;border-radius:5px;
+  background:var(--surface-3);color:var(--accent-2);
+}
+.empty-state{
+  text-align:center;padding:40px 20px;color:var(--text-faint);font-family:var(--font-mono);font-size:13px;
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:28px 20px 60px;
+  text-align:center;
+  color:var(--text-faint);
+  font-family:var(--font-mono);
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  .chrome-bar{gap:8px;padding:8px 12px;}
+  main{padding:32px 14px 70px;}
+  h2.section-title{font-size:21px;margin-top:36px;}
+}
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="chrome-bar">
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="address">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17a5 5 0 005-5V8a5 5 0 00-10 0v4a5 5 0 005 5zM5 12v2a7 7 0 0014 0v-2"/></svg>
+      <span class="url-path" id="urlPath">vbithyd.ac.in/cse/22cs3113/<b>overview</b></span>
+    </div>
+    <div class="chrome-meta">R22 · A.Y. 2026–27 · Sem 1</div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="overview" data-path="overview"><span class="tag-l">&lt;</span>overview<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="faculty" data-path="faculty"><span class="tag-l">&lt;</span>faculty<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="syllabus" data-path="syllabus"><span class="tag-l">&lt;</span>syllabus<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="outcomes" data-path="course-outcomes"><span class="tag-l">&lt;</span>outcomes<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="mapping" data-path="co-po-mapping"><span class="tag-l">&lt;</span>mapping<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="lesson" data-path="lesson-plan"><span class="tag-l">&lt;</span>lesson-plan<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="qbank" data-path="question-bank"><span class="tag-l">&lt;</span>question-bank<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="practice" data-path="assignments"><span class="tag-l">&lt;</span>assignments<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="pra" data-path="pra-suggestions"><span class="tag-l">&lt;</span>pra<span class="tag-r">/&gt;</span></button>
+    <button class="tab" data-tab="refs" data-path="references"><span class="tag-l">&lt;</span>references<span class="tag-r">/&gt;</span></button>
+  </div>
+</div>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section class="panel active" data-panel="overview">
+    <p class="eyebrow">course handout · R22 · A.Y. 2026-27 · Sem 1</p>
+    <h1 class="page-title">Web Technology<br><em>22CS3113</em></h1>
+    <p class="lede">Module: Web Development · Department of Computer Science &amp; Engineering. Everything in the printed handout — coordinators, syllabus, outcomes, attainment, lesson plan, question bank, assignments and references — in one page you can actually search.</p>
+
+    <div class="stat-row">
+      <div class="stat"><div class="v">65+5</div><div class="l">Hours required</div></div>
+      <div class="stat"><div class="v">3</div><div class="l">Credits</div></div>
+      <div class="stat"><div class="v">5</div><div class="l">Units</div></div>
+      <div class="stat"><div class="v">6</div><div class="l">Sections</div></div>
+    </div>
+
+    <h2 class="section-title"><span class="num">05</span> Course objectives</h2>
+    <div class="card">
+      <ol class="objectives" id="objectivesList"></ol>
+    </div>
+
+    <h2 class="section-title"><span class="num">—</span> Coordinators</h2>
+    <div class="grid-2" id="coordinatorCards"></div>
+
+    <h2 class="section-title"><span class="num">07</span> Pre-requisites</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Year / Sem</th><th>Reg</th><th>Code</th><th>Course</th></tr></thead>
+        <tbody id="prereqBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FACULTY -->
+  <section class="panel" data-panel="faculty">
+    <p class="eyebrow">6 sections · II CSE</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">03</span> Faculty – section allocation</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Section</th><th>Faculty</th><th>Dept</th><th>Designation</th></tr></thead>
+        <tbody id="facultySectionBody"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title"><span class="num">04</span> Contact directory</h2>
+    <div id="facultyContactCards"></div>
+  </section>
+
+  <!-- SYLLABUS -->
+  <section class="panel" data-panel="syllabus">
+    <p class="eyebrow">syllabus · 5 units</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Unit-wise syllabus</h2>
+    <div id="unitAccordion"></div>
+  </section>
+
+  <!-- OUTCOMES -->
+  <section class="panel" data-panel="outcomes">
+    <p class="eyebrow">taxonomy-mapped</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">06</span> Course outcomes</h2>
+    <p class="lede" style="margin-bottom:24px;">Students will be able to —</p>
+    <div id="coCards"></div>
+  </section>
+
+  <!-- MAPPING -->
+  <section class="panel" data-panel="mapping">
+    <p class="eyebrow">10. PO attainment</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> CO – PO / PSO mapping</h2>
+    <div class="map-toggle">
+      <button class="active" data-map="syllabus">Based on syllabus</button>
+      <button data-map="improvised">With improvised PO/PSO</button>
+    </div>
+    <div class="table-wrap" style="padding:6px;">
+      <table class="heat" id="heatTable"></table>
+    </div>
+
+    <details class="glossary">
+      <summary>What do PO1–PO12 / PSO1–4 mean?</summary>
+      <div class="glossary-grid" id="poGlossary"></div>
+    </details>
+
+    <h2 class="section-title"><span class="num">—</span> Achieved CO attainment (avg. of all sections)</h2>
+    <div class="trend-row" id="attainTrend"></div>
+
+    <h2 class="section-title"><span class="num">—</span> Result analysis</h2>
+    <div class="trend-row" id="resultTrend"></div>
+
+    <h2 class="section-title"><span class="num">—</span> Plan to strengthen COs &amp; improve results</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3 class="sub-title">Activities</h3>
+        <p style="margin:0 0 10px;font-size:14.5px;">Workshop on "Modern Java for Web Apps: Spring Boot, REST APIs, and Microservices"</p>
+        <p style="margin:0;font-size:14.5px;">Workshop on "Prompt Engineering and LLM Application Development with the Claude/OpenAI APIs"</p>
+      </div>
+      <div class="card">
+        <h3 class="sub-title">Topics beyond syllabus</h3>
+        <div id="beyondList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSON PLAN -->
+  <section class="panel" data-panel="lesson">
+    <p class="eyebrow">15. lesson plan · 70 sessions</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Session-wise lesson plan</h2>
+    <div class="chip-row" id="lessonChips"></div>
+    <div class="result-count" id="lessonCount"></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>#</th><th>Unit</th><th>Topic</th><th>Mode</th><th>Reference</th></tr></thead>
+        <tbody id="lessonBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- QUESTION BANK -->
+  <section class="panel" data-panel="qbank">
+    <p class="eyebrow">12. question bank · 75 questions</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Search the question bank</h2>
+    <div class="filter-bar">
+      <input type="text" id="qSearch" placeholder="Search a question, e.g. &quot;servlet&quot;, &quot;DOM&quot;, &quot;PHP&quot; ...">
+      <select id="qUnit"><option value="">All units</option></select>
+      <select id="qCO"><option value="">All COs</option></select>
+      <select id="qBT"><option value="">All BT levels</option></select>
+    </div>
+    <div class="result-count" id="qCount"></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>#</th><th>Unit</th><th>CO</th><th>PO</th><th>BT</th><th>Marks</th><th>Question</th></tr></thead>
+        <tbody id="qbankBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ASSIGNMENTS -->
+  <section class="panel" data-panel="practice">
+    <p class="eyebrow">14. assignments</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Assignments</h2>
+    <p class="lede" style="margin-bottom:24px;">One assignment is planned at the end of every unit.</p>
+    <div id="practiceList"></div>
+  </section>
+
+  <!-- PRA & SUGGESTIONS -->
+  <section class="panel" data-panel="pra">
+    <p class="eyebrow">13 &amp; 16</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Suggested PRA</h2>
+    <p class="lede" style="margin-bottom:20px;">Participatory Report Assessment — VAP performance, seminar, quiz, GD or innovative idea activities related to the topic.</p>
+    <div id="praList"></div>
+
+    <h2 class="section-title">Suggestions</h2>
+    <div class="card">
+      <h3 class="sub-title">By module coordinator</h3>
+      <p style="margin:0 0 18px;font-size:14.5px;color:var(--text);">Based on the course outcomes, all course instructors advise students to start with beginner-level projects and gradually move to advanced web applications — expanding their skillset while building a professional portfolio.</p>
+      <h3 class="sub-title">By course coordinator</h3>
+      <p style="margin:0 0 18px;font-size:14.5px;color:var(--text);">Develop a micro / mini project to better understand client- and server-side programming.</p>
+      <h3 class="sub-title">By faculty</h3>
+      <p style="margin:0;font-size:14.5px;color:var(--text);">Motivate students to register for the NPTEL course on Web Development.</p>
+    </div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section class="panel" data-panel="refs">
+    <p class="eyebrow">11. references</p>
+    <h2 class="section-title" style="margin-top:0"><span class="num">—</span> Textbooks &amp; reference books</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Ref</th><th>Title</th><th>Author</th><th>Edition</th><th>Publisher</th></tr></thead>
+        <tbody id="textbookBody"></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Web references</h2>
+    <div id="webrefList"></div>
+  </section>
+
+</main>
+
+<footer>22CS3113 · Web Technology — R22 Course Handout, A.Y. 2026-27, Semester 1 · Department of CSE</footer>
+
+<script id="app-data" type="application/json">{"question_bank": [{"Q.No": 1, "Unit": 1, "CO": 1, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Develop an HTML form for student registration using various form controls."}, {"Q.No": 2, "Unit": 1, "CO": 1, "PO": 3, "BT": "L3", "Marks": 1, "Question": "State the purpose and use of Frames in HTML."}, {"Q.No": 3, "Unit": 1, "CO": 1, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Discuss different CSS selectors with suitable examples."}, {"Q.No": 4, "Unit": 1, "CO": 1, "PO": 3, "BT": "L2", "Marks": 5, "Question": "Explain Ordered Lists and Unordered Lists in HTML with examples."}, {"Q.No": 5, "Unit": 1, "CO": 1, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Describe the structure and usage of HTML Tables with an example."}, {"Q.No": 6, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 1, "Question": "Name the types of lists in HTML."}, {"Q.No": 7, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 1, "Question": "What is the purpose of the <img> tag?"}, {"Q.No": 8, "Unit": 1, "CO": 1, "PO": 1, "BT": "L3", "Marks": 10, "Question": "Describe XML tags, attributes, and values with an example."}, {"Q.No": 9, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain the structure of a well-formed XML document."}, {"Q.No": 10, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain Cascading Style Sheets (CSS) in detail and discuss Inline, Internal, and External CSS with examples."}, {"Q.No": 11, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss CSS selectors, properties, and advantages with suitable examples."}, {"Q.No": 12, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain XML in detail, including its features, syntax, and applications."}, {"Q.No": 13, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain HTML common tags such as Lists, Tables, Images, Frames, Divisions, and Forms with suitable examples."}, {"Q.No": 14, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Design a complete web page using HTML tags including lists, tables, images, and forms."}, {"Q.No": 15, "Unit": 1, "CO": 1, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Explain how XML data is parsed using DOM and SAX Parsers in Java with examples."}, {"Q.No": 16, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss the advantages, limitations, and applications of DOM and SAX Parsers."}, {"Q.No": 17, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain the <div> tag and its applications in web page design."}, {"Q.No": 18, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Write a Java program using DOM parser to read and display XML data."}, {"Q.No": 19, "Unit": 1, "CO": 1, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Write a Java program using SAX parser to parse an XML document."}, {"Q.No": 20, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Explain Client-Side Scripting and discuss the role of JavaScript in web development."}, {"Q.No": 21, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Compare client-side and server-side validation."}, {"Q.No": 22, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Discuss JavaScript events, functions, DOM, and form validation with suitable examples."}, {"Q.No": 23, "Unit": 2, "CO": 2, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Describe JavaScript language fundamentals including variables, data types, and operators with examples."}, {"Q.No": 24, "Unit": 2, "CO": 2, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain variable declaration and scope of variables in JavaScript with suitable examples."}, {"Q.No": 25, "Unit": 2, "CO": 2, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss JavaScript functions, their syntax, types, and applications with examples."}, {"Q.No": 26, "Unit": 2, "CO": 2, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain JavaScript event handling and discuss common event handlers such as onclick, onsubmit, onload, and onchange."}, {"Q.No": 27, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Write a JavaScript program to validate a login form."}, {"Q.No": 28, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 10, "Question": "Explain the need and features of JavaScript."}, {"Q.No": 29, "Unit": 2, "CO": 2, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Describe the structure of a JavaScript program with an example."}, {"Q.No": 30, "Unit": 2, "CO": 2, "PO": 3, "BT": "L2", "Marks": 5, "Question": "Explain variable declaration in JavaScript using var, let, and const."}, {"Q.No": 31, "Unit": 2, "CO": 2, "PO": 1, "BT": "L2", "Marks": 1, "Question": "Discuss the scope of variables in JavaScript."}, {"Q.No": 32, "Unit": 2, "CO": 2, "PO": 2, "BT": "L2", "Marks": 5, "Question": "Explain JavaScript functions with suitable examples."}, {"Q.No": 33, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Develop a servlet to handle HTTP POST request."}, {"Q.No": 34, "Unit": 3, "CO": 3, "PO": 1, "BT": "L3", "Marks": 10, "Question": "Explain the Servlet API."}, {"Q.No": 35, "Unit": 3, "CO": 3, "PO": 1, "BT": "L3", "Marks": 5, "Question": "Explain about using cookies and sessions."}, {"Q.No": 36, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss the process of connecting to a database using JDBC in servlets."}, {"Q.No": 37, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 1, "Question": "Demonstrate the use of cookies in servlets with an example."}, {"Q.No": 38, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Describe how an HTTP Servlet handles its client requests."}, {"Q.No": 39, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "What are the advantages of Servlets over CGI?"}, {"Q.No": 40, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain the life cycle of a servlet with an example servlet program."}, {"Q.No": 41, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Mention two web servers that support CGI programming."}, {"Q.No": 42, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "State the differences between GET and POST methods."}, {"Q.No": 43, "Unit": 3, "CO": 3, "PO": 3, "BT": "L3", "Marks": 5, "Question": "What is a servlet? What is the need of a servlet?"}, {"Q.No": 44, "Unit": 3, "CO": 3, "PO": 1, "BT": "L2", "Marks": 5, "Question": "What are cookies?"}, {"Q.No": 45, "Unit": 3, "CO": 3, "PO": 3, "BT": "L2", "Marks": 5, "Question": "List out the classes and interfaces in javax.servlet.* package."}, {"Q.No": 46, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain the components of a JSP page."}, {"Q.No": 47, "Unit": 4, "CO": 4, "PO": 2, "BT": "L2", "Marks": 5, "Question": "Develop a Simple AJAX Application."}, {"Q.No": 48, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 1, "Question": "What are JSP Implicit Objects?"}, {"Q.No": 49, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Illustrate with example, database connection through JSP."}, {"Q.No": 50, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Develop a JSP program to display current date and time and explain java code snippets."}, {"Q.No": 51, "Unit": 4, "CO": 4, "PO": 5, "BT": "L2", "Marks": 5, "Question": "How to create and make use of beans in JSP pages? Demonstrate with example."}, {"Q.No": 52, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Demonstrate a program to create and read the cookie for the given cookie name as 'rollno' and its value as '123'."}, {"Q.No": 53, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Differentiate between Client side JavaScript and Server side JavaScript."}, {"Q.No": 54, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Demonstrate a JavaScript to display whether given number is a prime or not."}, {"Q.No": 55, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Explain the creation and usage of Java Beans in a JSP page."}, {"Q.No": 56, "Unit": 4, "CO": 4, "PO": 12, "BT": "L2", "Marks": 5, "Question": "Explain the database connectivity in JSP."}, {"Q.No": 57, "Unit": 4, "CO": 4, "PO": 1, "BT": "L3", "Marks": 10, "Question": "Explain in detail the Structure of JSP Page."}, {"Q.No": 58, "Unit": 4, "CO": 4, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss about implicit objects in JSP."}, {"Q.No": 59, "Unit": 4, "CO": 4, "PO": 2, "BT": "L2", "Marks": 10, "Question": "Explain about the anatomy of JSP."}, {"Q.No": 60, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 1, "Question": "What is the use of default parameter in PHP?"}, {"Q.No": 61, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Write a PHP code to illustrate returning values."}, {"Q.No": 62, "Unit": 5, "CO": 5, "PO": 3, "BT": "L3", "Marks": 5, "Question": "Explain the structure of PHP script with an example."}, {"Q.No": 63, "Unit": 5, "CO": 5, "PO": 3, "BT": "L2", "Marks": 5, "Question": "Explain database connectivity in PHP with reference to MySQL."}, {"Q.No": 64, "Unit": 5, "CO": 5, "PO": 3, "BT": "L2", "Marks": 5, "Question": "How to read data from web forms in PHP? Explain."}, {"Q.No": 65, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Design a PHP program to print reverse of any number."}, {"Q.No": 66, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Define Session and Cookies. Explain with an example PHP script."}, {"Q.No": 67, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "What is the use of $ symbol in PHP, explain with an example."}, {"Q.No": 68, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "List various String Functions in PHP."}, {"Q.No": 69, "Unit": 5, "CO": 5, "PO": 5, "BT": "L2", "Marks": 5, "Question": "Explain different types of arrays used in PHP with examples."}, {"Q.No": 70, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "Discuss about various functions used in PHP with suitable coding examples."}, {"Q.No": 71, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 1, "Question": "How to list the directories in PHP?"}, {"Q.No": 72, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "List and explain the operators used in PHP."}, {"Q.No": 73, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "In detail, explain the various file handling operations in PHP."}, {"Q.No": 74, "Unit": 5, "CO": 5, "PO": 5, "BT": "L2", "Marks": 5, "Question": "Explain the execution of queries in PHP."}, {"Q.No": 75, "Unit": 5, "CO": 5, "PO": 1, "BT": "L2", "Marks": 5, "Question": "With example, explain the different control structures used in PHP."}], "lesson_plan": [{"Session No": 1, "Unit #": 1, "Topic": "HTML introduction and basic tags of html,title, body,<b>,<i>,<p>,<strike><a><br>", "Mode": "Chalk & Talk", "Reference": "B.No.1, Ch.No.2,4, Pg.No.21,90,91"}, {"Session No": 2, "Unit #": 1, "Topic": "HTML common tags of list and images", "Mode": "PPT", "Reference": "B.No.1, Ch.No:4, Pg.No:96-101,123"}, {"Session No": 3, "Unit #": 1, "Topic": "HTML common tags of tables", "Mode": "PPT", "Reference": "B.No.1, Ch.No:4, Pg.No:104"}, {"Session No": 4, "Unit #": 1, "Topic": "HTML forms, HTML frames", "Mode": "PPT", "Reference": "B.No.1, Ch.No:4, Pg.No:110"}, {"Session No": 5, "Unit #": 1, "Topic": "Cascading style sheets", "Mode": "PPT", "Reference": "B.No.1, Ch.No:4, Pg.No:111-115"}, {"Session No": 6, "Unit #": 1, "Topic": "web pages design using CSS", "Mode": "PPT", "Reference": "B.No.1, Ch.No:4, Pg.No:118-122"}, {"Session No": 7, "Unit #": 1, "Topic": "XML: Introduction to XML", "Mode": null, "Reference": null}, {"Session No": 8, "Unit #": 1, "Topic": "Defining XML tags, attributes and their values", "Mode": "PPT", "Reference": "B.No.1, Ch.No.6, Pg.No.167-178"}, {"Session No": 9, "Unit #": 1, "Topic": "Types of DTD", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.185"}, {"Session No": 10, "Unit #": 1, "Topic": "Document Type Definition", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 11, "Unit #": 1, "Topic": "xhtml", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 12, "Unit #": 1, "Topic": "parsing of XML DATA : SAX", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 13, "Unit #": 1, "Topic": "XML Schemas", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 14, "Unit #": 1, "Topic": "Tutorial-I", "Mode": null, "Reference": null}, {"Session No": 15, "Unit #": 2, "Topic": "Introduction to Java script , declaring variables", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 16, "Unit #": 2, "Topic": "scope of variables , functions", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 17, "Unit #": 2, "Topic": "event handlers", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 18, "Unit #": 2, "Topic": "java script programs using onclick, onsubmit etc", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 19, "Unit #": 2, "Topic": "document object model", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 20, "Unit #": 2, "Topic": "dynamic web pages", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 21, "Unit #": 2, "Topic": "Ajax", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 22, "Unit #": 2, "Topic": "form validation", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 23, "Unit #": 2, "Topic": "form validation", "Mode": "PPT", "Reference": "B.No.1, Ch.No.7, Pg.No.183"}, {"Session No": 24, "Unit #": 2, "Topic": "Tutorial-II", "Mode": null, "Reference": null}, {"Session No": 25, "Unit #": 3, "Topic": "Introduction to Servlets:", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.608"}, {"Session No": 26, "Unit #": 3, "Topic": "Common Gateway Interface (CGI)", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.593"}, {"Session No": 27, "Unit #": 3, "Topic": "Common Gateway Interface (CGI) with example", "Mode": "PPT", "Reference": "B.No.1, Ch.No.19, Pg.No.599"}, {"Session No": 28, "Unit #": 3, "Topic": "Lifecycle of a Servlet", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.612"}, {"Session No": 29, "Unit #": 3, "Topic": "Creating and executing a servlet", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.615"}, {"Session No": 30, "Unit #": 3, "Topic": "Deploying a Servlet", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.618"}, {"Session No": 31, "Unit #": 3, "Topic": "Reading Servlet parameters,", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.619"}, {"Session No": 32, "Unit #": 3, "Topic": "Reading Initialization parameters", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.619"}, {"Session No": 33, "Unit #": 3, "Topic": "Handling Http Request & Responses", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.619"}, {"Session No": 34, "Unit #": 3, "Topic": "Sessions", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.623"}, {"Session No": 35, "Unit #": 3, "Topic": "Cookies", "Mode": "PPT", "Reference": "B.No.1, Ch.No.20, Pg.No.624"}, {"Session No": 36, "Unit #": 3, "Topic": "connecting to a database using JDBC.", "Mode": "PPT", "Reference": "Web Programming by Chris Bates"}, {"Session No": 37, "Unit #": 3, "Topic": "connecting to a database using JDBC.", "Mode": "PPT", "Reference": "Web Programming by Chris Bates"}, {"Session No": 38, "Unit #": 3, "Topic": "Tutorial-III", "Mode": null, "Reference": null}, {"Session No": 39, "Unit #": 4, "Topic": "Introduction to JSP:", "Mode": "PPT", "Reference": "B.No.4, Ch.No.1, Pg.No.8"}, {"Session No": 40, "Unit #": 4, "Topic": "The Anatomy of a JSP Page", "Mode": "PPT", "Reference": "B.No.4, Ch.No.3, Pg.No.26"}, {"Session No": 41, "Unit #": 4, "Topic": "JSP Processing, Declarations", "Mode": "PPT", "Reference": "B.No.4, Ch.No.3, Pg.No.28"}, {"Session No": 42, "Unit #": 4, "Topic": "JSP Directives", "Mode": "PPT", "Reference": "B.No.4, Ch.No.5, Pg.No.44-60"}, {"Session No": 43, "Unit #": 4, "Topic": "Expressions Code Snippets", "Mode": "PPT", "Reference": "B.No.4, Ch.No.5, Pg.No.44-60"}, {"Session No": 44, "Unit #": 4, "Topic": null, "Mode": "PPT", "Reference": "B.No.4, Ch.No.5, Pg.No.44-60"}, {"Session No": 45, "Unit #": 4, "Topic": "implicit objects,Implicit objects", "Mode": "PPT", "Reference": "B.No.4, Ch.No.6, Pg.No.61"}, {"Session No": 46, "Unit #": 4, "Topic": "Using Beans in JSP Pages", "Mode": "PPT", "Reference": "B.No.4, Ch.No.5, Pg.No.45"}, {"Session No": 47, "Unit #": 4, "Topic": "Cookies", "Mode": "PPT", "Reference": "B.No.4, Ch.No.8, Pg.No.95-108"}, {"Session No": 48, "Unit #": 4, "Topic": "Sessions for Session Tracking", "Mode": "PPT", "Reference": "B.No.4, Ch.No.8, Pg.No.95-108"}, {"Session No": 49, "Unit #": 4, "Topic": "connecting to database in JSP", "Mode": "PPT", "Reference": "B.No.4, Ch.No., Pg.No.109"}, {"Session No": 50, "Unit #": 4, "Topic": "introduction to struts frame work", "Mode": "PPT", "Reference": "B.No.4, Ch.No., Pg.No.109"}, {"Session No": 51, "Unit #": 4, "Topic": "application development using Struts", "Mode": "PPT", "Reference": "B.No.4, Ch.No., Pg.No.109"}, {"Session No": 52, "Unit #": 4, "Topic": "Tutorial-IV", "Mode": null, "Reference": null}, {"Session No": 53, "Unit #": 5, "Topic": "Introduction to PHP: echo and print statements", "Mode": "PPT", "Reference": "B.NO 2 CH1 PAGE NO9"}, {"Session No": 54, "Unit #": 5, "Topic": "Declaring variables, data types,arrys , strings", "Mode": "PPT", "Reference": "B.NO 2 CH1 PAGE NO12"}, {"Session No": 55, "Unit #": 5, "Topic": "Operators, expressions", "Mode": "PPT", "Reference": "B.NO 2 CH1 PAGE NO17"}, {"Session No": 56, "Unit #": 5, "Topic": "control structures", "Mode": "PPT", "Reference": "B.NO 2 CH2 PAGE NO25"}, {"Session No": 57, "Unit #": 5, "Topic": "funtions", "Mode": "PPT", "Reference": "B.NO 2 CH2 PAGE NO 26"}, {"Session No": 58, "Unit #": 5, "Topic": "Reading data from web form controls-Text Boxes", "Mode": "PPT", "Reference": "B.NO 2 CH3 PAGE NO27"}, {"Session No": 59, "Unit #": 5, "Topic": "Reading data from web form controls - Radio buttons", "Mode": "PPT", "Reference": "B.NO 2 CH3 PAGE NO 31"}, {"Session No": 60, "Unit #": 5, "Topic": "Reading data from web form controls - check boxes", "Mode": "PPT", "Reference": "B.NO 2 CH3 PAGE NO32"}, {"Session No": 61, "Unit #": 5, "Topic": "reading data from lists etc, Handling file uploads", "Mode": "PPT", "Reference": "B.NO 2 CH3 PAGE NO33"}, {"Session No": 62, "Unit #": 5, "Topic": "Connecting to database (MySQL as reference)", "Mode": "PPT", "Reference": "B.NO 2 CH5 PAGE NO35"}, {"Session No": 63, "Unit #": 5, "Topic": "executing simple queries", "Mode": "PPT", "Reference": "B.NO 2 CH5 PAGE NO 38"}, {"Session No": 64, "Unit #": 5, "Topic": "handling results", "Mode": "PPT", "Reference": "B.NO 2 CH5 PAGE NO 39"}, {"Session No": 65, "Unit #": 5, "Topic": "Handling sessions, Handling Cookies", "Mode": "PPT", "Reference": "B.NO 2 CH6 PAGE NO 51"}, {"Session No": 66, "Unit #": 5, "Topic": "File Handling in PHP: File operations like opening, closing, reading, writing, appending, deleting etc.", "Mode": "PPT", "Reference": "B.NO 2 CH7 PAGE NO 61"}, {"Session No": 67, "Unit #": 5, "Topic": "file operations : on text and binary files, listing directories", "Mode": "PPT", "Reference": "B.NO 2 CH7 PAGE NO 63"}, {"Session No": 68, "Unit #": 5, "Topic": "PHP programs on file handling", "Mode": "PPT", "Reference": "B.NO 2 CH7 PAGE NO 64"}, {"Session No": 69, "Unit #": 5, "Topic": "PHP programs on session tracking", "Mode": "PPT", "Reference": "B.NO 2 CH7 PAGE NO 65"}, {"Session No": 70, "Unit #": 5, "Topic": "Tutorial-IV", "Mode": null, "Reference": null}], "assignment": [{"S.No": 1, "Taxonomy": "L3-Applying", "CO": 1, "PO": "1,2,3", "Assignment": "Design web pages using forms"}, {"S.No": 2, "Taxonomy": "L3-Applying", "CO": 1, "PO": "1,2,3", "Assignment": "Design web pages using tables and frames"}, {"S.No": 3, "Taxonomy": "L3-Applying", "CO": 2, "PO": "1,2,3", "Assignment": "Develop javascript programs to validate form data"}, {"S.No": 4, "Taxonomy": "L3-Applying", "CO": 2, "PO": "1,2,3", "Assignment": "Develop javascript programs to handle events"}, {"S.No": 5, "Taxonomy": "L3-Applying", "CO": 3, "PO": "1,2,3", "Assignment": "Develop servlet programs on sessions"}, {"S.No": 6, "Taxonomy": "L3-Applying", "CO": 3, "PO": "1,2,3,4,5", "Assignment": "Develop and deploy servlet programs using cookies"}, {"S.No": 7, "Taxonomy": "L3-Applying", "CO": 4, "PO": "1,2,3,5", "Assignment": "Develop JSP program to retrieve data from a table of Oracle database"}, {"S.No": 8, "Taxonomy": "L3-Applying", "CO": 4, "PO": "1,2,5", "Assignment": "Develop a simple Jsp application usimg session tracking"}, {"S.No": 9, "Taxonomy": "L3-Applying", "CO": 5, "PO": "1,2,3,5,", "Assignment": "Develop php prgrams to connect to mysql data"}, {"S.No": 10, "Taxonomy": "L3-Applying", "CO": 5, "PO": "1,2,3,5", "Assignment": "Develop a login page and deploy the application & validate using PHP"}, {"S.No": 11, "Taxonomy": null, "CO": null, "PO": null, "Assignment": null}, {"S.No": 12, "Taxonomy": null, "CO": null, "PO": null, "Assignment": null}, {"S.No": 13, "Taxonomy": null, "CO": null, "PO": null, "Assignment": null}, {"S.No": 14, "Taxonomy": null, "CO": null, "PO": null, "Assignment": null}, {"S.No": 15, "Taxonomy": null, "CO": null, "PO": null, "Assignment": null}], "mapping_syllabus": [{"CO": "CO 1", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 2.0, "PO 5": 2.0, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 2.0, "PSO 2": 2, "PSO 3": 3, "PSO 4": null}, {"CO": "CO 2", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 2.0, "PO 5": 2.0, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 2.0, "PSO 2": 2, "PSO 3": 3, "PSO 4": null}, {"CO": "CO 3", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3.0, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "CO 4", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3.0, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "CO 5", "PO 1": 3, "PO 2": 3.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3.0, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "Attainment", "PO 1": 3, "PO 2": 2.2, "PO 3": 3, "PO 4": 2.6, "PO 5": 2.6, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3, "PSO 1": 2.6, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}], "mapping_improvised": [{"CO": "CO 1", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 2.0, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3.0, "PSO 1": 2.0, "PSO 2": 2, "PSO 3": 3, "PSO 4": null}, {"CO": "CO 2", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 2.0, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3.0, "PSO 1": 2.0, "PSO 2": 2, "PSO 3": 3, "PSO 4": null}, {"CO": "CO 3", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3.0, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "CO 4", "PO 1": 3, "PO 2": 2.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3.0, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "CO 5", "PO 1": 3, "PO 2": 3.0, "PO 3": 3, "PO 4": 3.0, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 3.0, "PSO 1": 3.0, "PSO 2": 3, "PSO 3": 3, "PSO 4": 2.0}, {"CO": "Attainment", "PO 1": 3, "PO 2": 2.2, "PO 3": 3, "PO 4": 2.6, "PO 5": 3, "PO 6": null, "PO 7": null, "PO 8": null, "PO 9": null, "PO 10": null, "PO 11": 3, "PO 12": 2.6, "PSO 1": 2.6, "PSO 2": 3, "PSO 3": 2, "PSO 4": 2.0}]}</script>
+<script id="app-parts" type="application/json">{"CO_LIST": [{"id": "CO 1", "tax": "L3 \u2014 Applying", "text": "Develop web pages with HTML, CSS & understand processing of XML data."}, {"id": "CO 2", "tax": "L3 \u2014 Applying", "text": "Develop dynamic web pages and implement appropriate client-side validation mechanisms."}, {"id": "CO 3", "tax": "L3 \u2014 Applying", "text": "Develop server-side applications using Servlet technology."}, {"id": "CO 4", "tax": "L3 \u2014 Applying", "text": "Build enterprise-level web applications using JSP and the Struts framework."}, {"id": "CO 5", "tax": "L3 \u2014 Applying", "text": "Design web applications using PHP for server-side scripting."}], "OBJECTIVES": ["Introduce client-side scripting with HTML and XML", "Dynamic web pages using JavaScript with validations", "Develop server-side applications with servlets", "Develop server-side applications with JSP and the Struts framework", "PHP language for server-side scripting"], "UNITS": [{"n": 1, "tax": "L3 \u2014 Applying", "title": "Markup, Style & XML", "tags": ["HTML", "CSS", "XML", "DOM", "SAX"], "text": "HTML common tags \u2014 lists, tables, images, frames, divisions, forms; Cascading Style Sheets. XML: introduction to XML, defining XML tags, their attributes and values, Document Object Model, XHTML. Parsing XML data \u2014 DOM and SAX parsers in Java."}, {"n": 2, "tax": "L3 \u2014 Applying", "title": "Client-side Scripting", "tags": ["JavaScript", "Events", "DOM", "Validation"], "text": "Client-side scripting: introduction to JavaScript, JavaScript language \u2014 declaring variables, scope of variables, functions, event handlers (onclick, onsubmit etc.), Document Object Model, form validation."}, {"n": 3, "tax": "L3 \u2014 Applying", "title": "Servlets", "tags": ["CGI", "Servlet API", "JDBC", "Cookies"], "text": "Introduction to Servlets: Common Gateway Interface (CGI), lifecycle of a Servlet, deploying a Servlet, the Servlet API, reading Servlet parameters, reading initialization parameters, handling HTTP request & responses, using cookies and sessions, connecting to a database using JDBC."}, {"n": 4, "tax": "L3 \u2014 Applying", "title": "JSP & Struts", "tags": ["JSP", "Beans", "Sessions", "Struts"], "text": "The anatomy of a JSP page, JSP processing, declarations, directives, expressions, code snippets, implicit objects, using beans in JSP pages, session tracking in JSP, connecting to a database in JSP. Struts framework, application development using Struts."}, {"n": 5, "tax": "L3 \u2014 Applying", "title": "PHP", "tags": ["PHP", "MySQL", "File I/O", "Sessions"], "text": "Introduction to PHP: declaring variables, data types, arrays, strings, operators, expressions, control structures, functions, reading data from web form controls like text boxes, radio buttons, lists etc., handling file uploads. Connecting to database (MySQL as reference), executing simple queries, handling results, handling sessions and cookies. File handling in PHP: file operations like opening, closing, reading, writing, appending, deleting etc. on text and binary files, listing directories."}], "PREREQ": [{"yr": "II / I", "reg": "R22", "code": "22CS2112", "name": "Object Oriented Programming through Java"}, {"yr": "II / II", "reg": "R22", "code": "22CS2212", "name": "Database Management Systems"}, {"yr": "II / II", "reg": "R22", "code": "22CS2254", "name": "Node JS / React JS / Django"}], "FACULTY_SECTIONS": [{"section": "II CSE \u2013 A", "name": "Dr. Arun Ganji", "dept": "CSE", "role": "Associate Professor"}, {"section": "II CSE \u2013 B", "name": "Dr. N. Srinivas", "dept": "CSE", "role": "Associate Professor"}, {"section": "II CSE \u2013 C", "name": "Mr. D. Srinivas Goud", "dept": "CSE", "role": "Assistant Professor"}, {"section": "II CSE \u2013 D", "name": "Dr. P. Subhadra", "dept": "CSE", "role": "Associate Professor"}, {"section": "II CSE \u2013 E", "name": "Ms. N. Sudha Rani", "dept": "CSE", "role": "Assistant Professor"}, {"section": "II CSE \u2013 F", "name": "Ms. P. Suvarna Pushpa", "dept": "CSE", "role": "Assistant Professor"}], "FACULTY_CONTACTS": [{"name": "Dr. Arun Ganji", "email": "garuncse@vbithyd.ac.in", "mobile": "9246545486"}, {"name": "Dr. N. Srinivas", "email": "srinivas.nandhula@vbithyd.ac.in", "mobile": "9347543719"}, {"name": "Mr. D. Srinivas Goud", "email": "goud@vbithyd.ac.in", "mobile": "9963679969"}, {"name": "Dr. P. Subhadra", "email": "subhadra.perumalla@vbithyd.ac.in", "mobile": "8897108623"}, {"name": "Ms. N. Sudha Rani", "email": "nareddy.sudhareddy@vbithyd.ac.in", "mobile": "8074360322"}, {"name": "Ms. P. Suvarna Pushpa", "email": "polumati.suvarnapushpa@vbithyd.ac.in", "mobile": "8523071334"}], "COORDINATORS": [{"role": "Module Coordinator", "name": "Dr. Arun Ganji", "dept": "Computer Science & Engineering", "designation": "Associate Professor", "email": "garuncse@vbithyd.ac.in", "mobile": "9246545486"}, {"role": "Course Coordinator", "name": "Dr. Arun Ganji", "dept": "Computer Science & Engineering", "designation": "Associate Professor", "email": "garuncse@vbithyd.ac.in", "mobile": "9246545486"}], "TEXTBOOKS": [{"ref": "T1", "title": "Web Technologies", "author": "Uttam Kumar Roy", "edition": "2nd", "publisher": "Oxford University Press, 2010"}, {"ref": "T2", "title": "PHP: A Beginner's Guide", "author": "Vikram Vaswani", "edition": "1st", "publisher": "McGraw Hill, 2008"}, {"ref": "T3", "title": "Web Programming, Building Internet Applications", "author": "Chris Bates", "edition": "2nd", "publisher": "Wiley, 2010"}, {"ref": "R1", "title": "Java Server Pages", "author": "Hans Bergsten", "edition": "2nd", "publisher": "O'Reilly, 2009"}, {"ref": "R2", "title": "The Complete Reference PHP", "author": "Steven Holzner", "edition": "1st", "publisher": "Tata McGraw-Hill, 2008"}], "WEB_REFS": [{"ref": "W1", "url": "https://developer.mozilla.org", "label": "MDN Web Docs \u2014 HTML, CSS & JavaScript reference"}, {"ref": "W2", "url": "https://docs.oracle.com/en/java/", "label": "Oracle \u2014 Java documentation (Servlets / JSP)"}, {"ref": "W3", "url": "https://struts.apache.org/", "label": "Apache Struts \u2014 official documentation"}, {"ref": "W4", "url": "https://www.php.net/docs.php", "label": "PHP \u2014 official manual"}], "PRA": [{"tax": "L3 \u2014 Applying", "co": "2, 3, 4, 5", "po": "1, 2, 3", "text": "Complete web development training / web design \u2014 Infosys Springboard"}, {"tax": "L3 \u2014 Applying", "co": "1, 2, 3, 4", "po": "1, 2, 3, 4, 5", "text": "Micro projects on web technologies"}], "PO_DESC": [{"id": "PO1", "name": "Engineering Knowledge", "text": "Apply the knowledge of mathematics, science, engineering fundamentals, and an engineering specialization for the solution of complex engineering problems."}, {"id": "PO2", "name": "Problem Analysis", "text": "Identify, formulate, research literature, and analyse complex engineering problems reaching substantiated conclusions using first principles of mathematics, natural sciences, and engineering sciences."}, {"id": "PO3", "name": "Design / Development of Solutions", "text": "Design solutions for complex engineering problems and design system components or processes that meet specified needs, with appropriate consideration for public health, safety, and cultural, societal and environmental factors."}, {"id": "PO4", "name": "Conduct Investigations of Complex Problems", "text": "Use research-based knowledge and research methods, including design of experiments, analysis and interpretation of data, and synthesis of information, to provide valid conclusions."}, {"id": "PO5", "name": "Modern Tool Usage", "text": "Create, select and apply appropriate techniques, resources, and modern engineering & IT tools, including prediction and modelling, to complex engineering activities, with an understanding of the limitations."}, {"id": "PO6", "name": "The Engineer and Society", "text": "Apply reasoning informed by contextual knowledge to assess societal, health, safety, legal and cultural issues, and the consequent responsibilities relevant to professional engineering practice."}, {"id": "PO7", "name": "Environment and Sustainability", "text": "Understand the impact of professional engineering solutions in societal and environmental contexts, and demonstrate knowledge of, and need for, sustainable development."}, {"id": "PO8", "name": "Ethics", "text": "Apply ethical principles and commit to professional ethics and responsibilities and norms of engineering practice."}, {"id": "PO9", "name": "Individual and Team Work", "text": "Function effectively as an individual, and as a member or leader in diverse teams, and in multidisciplinary settings."}, {"id": "PO10", "name": "Communication", "text": "Communicate effectively on complex engineering activities, comprehend and write effective reports and design documentation, make effective presentations, and give and receive clear instructions."}, {"id": "PO11", "name": "Project Management and Finance", "text": "Demonstrate knowledge and understanding of engineering and management principles, and apply these as a member and leader in a team, to manage projects in multidisciplinary environments."}, {"id": "PO12", "name": "Life-Long Learning", "text": "Recognise the need for, and have the preparation and ability to engage in, independent and life-long learning in the broadest context of technological change."}, {"id": "PSO1", "name": "Emerging Technologies", "text": "Ability to explore emerging technologies in the field of Computer Science and Engineering."}, {"id": "PSO2", "name": "Algorithmic Design", "text": "Ability to apply different algorithms in different domains to create innovative products."}, {"id": "PSO3", "name": "Secure Platforms", "text": "Ability to gain knowledge to work on various platforms to develop useful and secure applications for society."}, {"id": "PSO4", "name": "Systems Architecture", "text": "Ability to apply the intelligence of system architecture and organization in designing the new era of computing environments."}]}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('app-data').textContent);
+const PARTS = JSON.parse(document.getElementById('app-parts').textContent);
+
+function esc(s){
+  if(s===null||s===undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---------- Tabs ---------- */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+const urlPath = document.getElementById('urlPath');
+tabs.forEach(t=>{
+  t.addEventListener('click', ()=>{
+    tabs.forEach(x=>x.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    t.classList.add('active');
+    document.querySelector('.panel[data-panel="'+t.dataset.tab+'"]').classList.add('active');
+    urlPath.innerHTML = 'vbithyd.ac.in/cse/22cs3113/<b>'+t.dataset.path+'</b>';
+    window.scrollTo({top:0,behavior:'instant'});
+  });
+});
+
+/* ---------- Overview ---------- */
+document.getElementById('objectivesList').innerHTML = PARTS.OBJECTIVES.map(o=>'<li>'+esc(o)+'</li>').join('');
+
+document.getElementById('coordinatorCards').innerHTML = PARTS.COORDINATORS.map(c=>`
+  <div class="card person">
+    <div>
+      <div class="role">${esc(c.role)}</div>
+      <h4>${esc(c.name)}</h4>
+      <p class="dept">${esc(c.dept)} · ${esc(c.designation)}</p>
+    </div>
+    <div class="contact">
+      <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>
+      <a href="tel:${esc(c.mobile)}">${esc(c.mobile)}</a>
+    </div>
+  </div>
+`).join('');
+
+document.getElementById('prereqBody').innerHTML = PARTS.PREREQ.map(p=>`
+  <tr><td>${esc(p.yr)}</td><td>${esc(p.reg)}</td><td><span class="tag">${esc(p.code)}</span></td><td>${esc(p.name)}</td></tr>
+`).join('');
+
+/* ---------- Faculty ---------- */
+document.getElementById('facultySectionBody').innerHTML = PARTS.FACULTY_SECTIONS.map(f=>`
+  <tr><td><span class="tag">${esc(f.section)}</span></td><td>${esc(f.name)}</td><td>${esc(f.dept)}</td><td>${esc(f.role)}</td></tr>
+`).join('');
+
+document.getElementById('facultyContactCards').innerHTML = PARTS.FACULTY_CONTACTS.map(f=>`
+  <div class="card person">
+    <div><h4>${esc(f.name)}</h4></div>
+    <div class="contact">
+      <a href="mailto:${esc(f.email)}">${esc(f.email)}</a>
+      <a href="tel:${esc(f.mobile)}">${esc(f.mobile)}</a>
+    </div>
+  </div>
+`).join('');
+
+/* ---------- Syllabus ---------- */
+document.getElementById('unitAccordion').innerHTML = PARTS.UNITS.map((u,i)=>`
+  <div class="accordion-item${i===0?' open':''}" data-idx="${i}">
+    <div class="accordion-head">
+      <span class="unit-num">UNIT ${u.n}</span>
+      <h4>${esc(u.title)}</h4>
+      <span class="chev">▸</span>
+    </div>
+    <div class="accordion-body">
+      <span class="tax" style="font-family:var(--font-mono);font-size:11px;color:var(--accent-2);">${esc(u.tax)}</span>
+      <p style="margin-top:8px;">${esc(u.text)}</p>
+      <div class="tag-row">${u.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}</div>
+    </div>
+  </div>
+`).join('');
+document.querySelectorAll('.accordion-head').forEach(h=>{
+  h.addEventListener('click',()=>{
+    h.parentElement.classList.toggle('open');
+  });
+});
+
+/* ---------- Course Outcomes ---------- */
+document.getElementById('coCards').innerHTML = PARTS.CO_LIST.map(c=>`
+  <div class="co-card">
+    <div class="co-id">${esc(c.id)}</div>
+    <div class="co-body">
+      <span class="tax">${esc(c.tax)}</span>
+      <p>${esc(c.text)}</p>
+    </div>
+  </div>
+`).join('');
+
+/* ---------- Mapping heatmap ---------- */
+const POCOLS = ['PO 1','PO 2','PO 3','PO 4','PO 5','PO 6','PO 7','PO 8','PO 9','PO 10','PO 11','PO 12','PSO 1','PSO 2','PSO 3','PSO 4'];
+function cellClass(v){
+  if(v===null||v===undefined) return 'cell-0';
+  if(v>=3) return 'cell-3';
+  if(v>=2) return 'cell-2';
+  return 'cell-mid';
+}
+function renderHeat(which){
+  const rows = which==='syllabus' ? DATA.mapping_syllabus : DATA.mapping_improvised;
+  let html = '<thead><tr><th>CO</th>'+POCOLS.map(c=>'<th>'+c.replace(' ','')+'</th>').join('')+'</tr></thead><tbody>';
+  rows.forEach(r=>{
+    const isAttain = r.CO === 'Attainment';
+    html += '<tr'+(isAttain?' class="attain"':'')+'><td>'+esc(r.CO)+'</td>';
+    POCOLS.forEach(c=>{
+      const v = r[c];
+      if(v===null||v===undefined){ html += '<td><span class="cell-0">—</span></td>'; }
+      else { html += '<td><span class="cell '+cellClass(v)+'">'+v+'</span></td>'; }
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  document.getElementById('heatTable').innerHTML = html;
+}
+renderHeat('syllabus');
+document.querySelectorAll('.map-toggle button[data-map]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.map-toggle button[data-map]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    renderHeat(b.dataset.map);
+  });
+});
+
+document.getElementById('poGlossary').innerHTML = PARTS.PO_DESC.map(p=>`
+  <div class="glossary-item"><b>${esc(p.id)} — ${esc(p.name)}</b><span>${esc(p.text)}</span></div>
+`).join('');
+
+document.getElementById('attainTrend').innerHTML = `
+  <div class="trend-card"><div class="yr">2024–25</div><div class="big">3.0</div><div class="sub">Best: CO1,3 · Weak: CO4</div></div>
+  <div class="trend-card"><div class="yr">2025–26</div><div class="big">3.0</div><div class="sub">Best: CO1,3 · Weak: CO2</div></div>
+  <div class="trend-card target"><div class="yr">2026–27 target</div><div class="big">3.0</div><div class="sub">Set by module coordinator</div></div>
+`;
+document.getElementById('resultTrend').innerHTML = `
+  <div class="trend-card"><div class="yr">2024–25</div><div class="big">87%</div><div class="sub">Good · nature of question paper</div></div>
+  <div class="trend-card"><div class="yr">2025–26</div><div class="big">89%</div><div class="sub">Good · regular assessments &amp; continuous support</div></div>
+  <div class="trend-card target"><div class="yr">2026–27 target</div><div class="big">100%</div><div class="sub">Pass percentage</div></div>
+`;
+document.getElementById('beyondList').innerHTML = `
+  <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);">
+    <span>Responsive &amp; interactive web dev techniques <span class="tag" style="margin-left:6px;">CO 1</span> <span class="tag" style="margin-left:4px;">PO 5</span></span>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;">
+    <span>Weblogic <span class="tag" style="margin-left:6px;">CO 2</span> <span class="tag" style="margin-left:4px;">PO 5</span></span>
+  </div>
+`;
+
+/* ---------- Lesson plan ---------- */
+let lessonUnit = 'all';
+function renderLesson(){
+  const rows = DATA.lesson_plan.filter(r=> lessonUnit==='all' || String(r['Unit #'])===String(lessonUnit));
+  document.getElementById('lessonCount').textContent = 'Showing '+rows.length+' of '+DATA.lesson_plan.length+' sessions';
+  document.getElementById('lessonBody').innerHTML = rows.map(r=>`
+    <tr>
+      <td><span class="tag">${esc(r['Session No'])}</span></td>
+      <td>${r['Unit #']!==null?esc(r['Unit #']):'—'}</td>
+      <td>${esc(r['Topic'])}</td>
+      <td>${esc(r['Mode'])||'—'}</td>
+      <td style="color:var(--text-muted);font-size:12.5px;">${esc(r['Reference'])||'—'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="5"><div class="empty-state">No sessions match this filter.</div></td></tr>';
+}
+const lessonUnits = ['all',1,2,3,4,5];
+document.getElementById('lessonChips').innerHTML = lessonUnits.map(u=>`
+  <button class="chip${u==='all'?' active':''}" data-unit="${u}">${u==='all'?'All units':'Unit '+u}</button>
+`).join('');
+document.querySelectorAll('#lessonChips .chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('#lessonChips .chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+    lessonUnit = c.dataset.unit;
+    renderLesson();
+  });
+});
+renderLesson();
+
+/* ---------- Question bank ---------- */
+const qUnitSel = document.getElementById('qUnit');
+const qCOSel = document.getElementById('qCO');
+const qBTSel = document.getElementById('qBT');
+[...new Set(DATA.question_bank.map(q=>q.Unit))].sort((a,b)=>a-b).forEach(u=>{
+  qUnitSel.innerHTML += '<option value="'+u+'">Unit '+u+'</option>';
+});
+[...new Set(DATA.question_bank.map(q=>q.CO))].sort((a,b)=>a-b).forEach(c=>{
+  qCOSel.innerHTML += '<option value="'+c+'">CO '+c+'</option>';
+});
+[...new Set(DATA.question_bank.map(q=>q.BT))].sort().forEach(b=>{
+  qBTSel.innerHTML += '<option value="'+b+'">'+b+'</option>';
+});
+function renderQBank(){
+  const term = document.getElementById('qSearch').value.trim().toLowerCase();
+  const unit = qUnitSel.value, co = qCOSel.value, bt = qBTSel.value;
+  const rows = DATA.question_bank.filter(q=>{
+    if(unit && String(q.Unit)!==unit) return false;
+    if(co && String(q.CO)!==co) return false;
+    if(bt && q.BT!==bt) return false;
+    if(term && !q.Question.toLowerCase().includes(term)) return false;
+    return true;
+  });
+  document.getElementById('qCount').textContent = 'Showing '+rows.length+' of '+DATA.question_bank.length+' questions';
+  document.getElementById('qbankBody').innerHTML = rows.map(q=>`
+    <tr>
+      <td>${q['Q.No']}</td>
+      <td>${q.Unit}</td>
+      <td>CO${q.CO}</td>
+      <td>PO${q.PO}</td>
+      <td><span class="bt-badge">${esc(q.BT)}</span></td>
+      <td>${q.Marks}</td>
+      <td>${esc(q.Question)}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="7"><div class="empty-state">No questions match your search.</div></td></tr>';
+}
+document.getElementById('qSearch').addEventListener('input', renderQBank);
+qUnitSel.addEventListener('change', renderQBank);
+qCOSel.addEventListener('change', renderQBank);
+qBTSel.addEventListener('change', renderQBank);
+renderQBank();
+
+/* ---------- Assignments ---------- */
+function renderPractice(){
+  const rows = DATA.assignment;
+  document.getElementById('practiceList').innerHTML = rows.map(r=>`
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start;margin-bottom:10px;">
+      <div class="co-id" style="font-size:13px;">CO ${esc(r.CO)}</div>
+      <div style="flex:1;">
+        <p style="margin:0 0 6px;">${esc(r.Assignment)}</p>
+        <div class="tag-row" style="margin-top:0;">
+          <span class="tag">${esc(r.Taxonomy)}</span>
+          <span class="tag">PO ${esc(r.PO)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderPractice();
+
+/* ---------- PRA ---------- */
+document.getElementById('praList').innerHTML = PARTS.PRA.map(p=>`
+  <div class="card" style="display:flex;gap:16px;align-items:flex-start;margin-bottom:10px;">
+    <div class="co-id" style="font-size:13px;">${esc(p.tax)}</div>
+    <div style="flex:1;">
+      <p style="margin:0 0 6px;">${esc(p.text)}</p>
+      <div class="tag-row" style="margin-top:0;">
+        <span class="tag">CO ${esc(p.co)}</span>
+        <span class="tag">PO ${esc(p.po)}</span>
+      </div>
+    </div>
+  </div>
+`).join('');
+
+/* ---------- References ---------- */
+document.getElementById('textbookBody').innerHTML = PARTS.TEXTBOOKS.map(t=>`
+  <tr><td><span class="tag">${esc(t.ref)}</span></td><td>${esc(t.title)}</td><td>${esc(t.author)}</td><td>${esc(t.edition)}</td><td>${esc(t.publisher)}</td></tr>
+`).join('');
+document.getElementById('webrefList').innerHTML = PARTS.WEB_REFS.map(w=>`
+  <div class="card" style="margin-bottom:10px;display:flex;gap:14px;align-items:baseline;">
+    <span class="tag">${esc(w.ref)}</span>
+    <div><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.label)}</a></div>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
